@@ -64,17 +64,33 @@ public final class ScenePanel extends JPanel {
     }
 
     private void drawEdge(Graphics g, Point3D first, Point3D second, int width, int height) {
-        if (!insideClipVolume(first) || !insideClipVolume(second)) return;
-        int x1 = (int) Math.round((first.getX() / first.getW() + 1) * 0.5 * (width - 1));
-        int y1 = (int) Math.round((1 - first.getY() / first.getW()) * 0.5 * (height - 1));
-        int x2 = (int) Math.round((second.getX() / second.getW() + 1) * 0.5 * (width - 1));
-        int y2 = (int) Math.round((1 - second.getY() / second.getW()) * 0.5 * (height - 1));
+        // The assignment permits strict clipping: an edge is drawn only when
+        // both endpoints are inside the homogeneous clip volume.  Keep this
+        // test before the perspective divide so w <= 0 can never reach the
+        // screen-coordinate conversion.
+        if (!insideClipVolume(first) || !insideClipVolume(second)
+                || width <= 0 || height <= 0) return;
+
+        int x1 = toScreenX(first, width);
+        int y1 = toScreenY(first, height);
+        int x2 = toScreenX(second, width);
+        int y2 = toScreenY(second, height);
         g.drawLine(x1, y1, x2, y2);
+    }
+
+    private int toScreenX(Point3D point, int width) {
+        return (int) Math.round((point.getX() / point.getW() + 1) * 0.5 * (width - 1));
+    }
+
+    private int toScreenY(Point3D point, int height) {
+        return (int) Math.round((1 - point.getY() / point.getW()) * 0.5 * (height - 1));
     }
 
     private boolean insideClipVolume(Point3D point) {
         double w = point.getW();
-        return w > 0
+        return Double.isFinite(point.getX()) && Double.isFinite(point.getY())
+                && Double.isFinite(point.getZ()) && Double.isFinite(w)
+                && w > 0
                 && point.getX() >= -w && point.getX() <= w
                 && point.getY() >= -w && point.getY() <= w
                 && point.getZ() >= 0 && point.getZ() <= w;
