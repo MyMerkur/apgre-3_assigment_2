@@ -13,14 +13,16 @@ public class Main {
         SwingUtilities.invokeLater(() -> {
             JFrame window = new JFrame("APGR Task 2");
             window.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-            window.setContentPane(new ScenePanel(List.of(
+            ScenePanel scenePanel = new ScenePanel(List.of(
                     WireframeSolid.pyramid(),
                     WireframeSolid.cylinder(12),
                     WireframeSolid.sphere(16, 10)
-            )));
+            ));
+            window.setContentPane(scenePanel);
             window.setSize(1000, 720);
             window.setLocationRelativeTo(null);
             window.setVisible(true);
+            scenePanel.requestFocusInWindow();
         });
     }
 }

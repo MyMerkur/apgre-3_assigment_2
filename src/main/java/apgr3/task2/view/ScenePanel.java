@@ -11,18 +11,72 @@ import transforms.Vec3D;
 import javax.swing.JPanel;
 import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
 import java.util.List;
 
 public final class ScenePanel extends JPanel {
     private final List<WireframeSolid> solids;
     private Camera camera;
     private boolean perspective = true;
+    private int lastMouseX;
+    private int lastMouseY;
 
     public ScenePanel(List<WireframeSolid> solids) {
         this.solids = solids;
         double distance = Math.sqrt(77);
         camera = new Camera(new Vec3D(-6, 4, 5), Math.atan2(-4, 6), Math.asin(-5 / distance), 1, true);
         setBackground(new Color(20, 24, 32));
+        setFocusable(true);
+        installInputHandlers();
+    }
+
+    private void installInputHandlers() {
+        addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent event) {
+                final double movement = 0.25;
+                final double turn = Math.toRadians(4);
+                switch (event.getKeyCode()) {
+                    case KeyEvent.VK_W -> camera = camera.forward(movement);
+                    case KeyEvent.VK_S -> camera = camera.backward(movement);
+                    case KeyEvent.VK_A -> camera = camera.left(movement);
+                    case KeyEvent.VK_D -> camera = camera.right(movement);
+                    case KeyEvent.VK_Q -> camera = camera.addAzimuth(turn);
+                    case KeyEvent.VK_E -> camera = camera.addAzimuth(-turn);
+                    case KeyEvent.VK_SHIFT -> camera = camera.up(movement);
+                    case KeyEvent.VK_CONTROL -> camera = camera.down(movement);
+                    case KeyEvent.VK_P -> perspective = !perspective;
+                    default -> { return; }
+                }
+                repaint();
+            }
+        });
+
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent event) {
+                requestFocusInWindow();
+                lastMouseX = event.getX();
+                lastMouseY = event.getY();
+            }
+        });
+
+        addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent event) {
+                int deltaX = event.getX() - lastMouseX;
+                int deltaY = event.getY() - lastMouseY;
+                camera = camera.addAzimuth(-deltaX * 0.01)
+                        .addZenith(-deltaY * 0.01);
+                lastMouseX = event.getX();
+                lastMouseY = event.getY();
+                repaint();
+            }
+        });
     }
 
     @Override

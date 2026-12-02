@@ -12,3 +12,12 @@ mvn exec:java
 ```
 
 The `transforms` source package comes from the course-provided `graphics_uhk/transforms` project. See `TRANSFORMS-README.md` for its usage notes.
+
+## Current controls
+
+- `W` / `S`: move the camera forward / backward
+- `A` / `D`: move left / right
+- `Q` / `E`: rotate the camera left / right
+- `Shift` / `Ctrl`: move the camera up / down
+- Drag with the mouse: look around
+- `P`: switch between perspective and orthographic projection
