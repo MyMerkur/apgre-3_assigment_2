@@ -5,6 +5,11 @@ import transforms.Camera;
 import transforms.Mat4;
 import transforms.Mat4OrthoRH;
 import transforms.Mat4PerspRH;
+import transforms.Mat4RotX;
+import transforms.Mat4RotY;
+import transforms.Mat4RotZ;
+import transforms.Mat4Scale;
+import transforms.Mat4Transl;
 import transforms.Point3D;
 import transforms.Vec3D;
 
@@ -53,6 +58,20 @@ public final class ScenePanel extends JPanel {
                     case KeyEvent.VK_SHIFT -> camera = camera.up(movement);
                     case KeyEvent.VK_CONTROL -> camera = camera.down(movement);
                     case KeyEvent.VK_P -> perspective = !perspective;
+                    case KeyEvent.VK_LEFT -> rotateSelected(new Mat4RotY(turn));
+                    case KeyEvent.VK_RIGHT -> rotateSelected(new Mat4RotY(-turn));
+                    case KeyEvent.VK_UP -> rotateSelected(new Mat4RotX(turn));
+                    case KeyEvent.VK_DOWN -> rotateSelected(new Mat4RotX(-turn));
+                    case KeyEvent.VK_Z -> rotateSelected(new Mat4RotZ(turn));
+                    case KeyEvent.VK_X -> rotateSelected(new Mat4RotZ(-turn));
+                    case KeyEvent.VK_T -> translateSelected(new Mat4Transl(0.2, 0, 0));
+                    case KeyEvent.VK_G -> translateSelected(new Mat4Transl(-0.2, 0, 0));
+                    case KeyEvent.VK_Y -> translateSelected(new Mat4Transl(0, 0.2, 0));
+                    case KeyEvent.VK_H -> translateSelected(new Mat4Transl(0, -0.2, 0));
+                    case KeyEvent.VK_U -> translateSelected(new Mat4Transl(0, 0, 0.2));
+                    case KeyEvent.VK_J -> translateSelected(new Mat4Transl(0, 0, -0.2));
+                    case KeyEvent.VK_EQUALS -> scaleSelected(1.1);
+                    case KeyEvent.VK_MINUS -> scaleSelected(0.9);
                     default -> { return; }
                 }
                 repaint();
@@ -86,6 +105,28 @@ public final class ScenePanel extends JPanel {
                 repaint();
             }
         });
+    }
+
+    private void translateSelected(Mat4 translation) {
+        if (activeSolid >= 0) {
+            WireframeSolid solid = solids.get(activeSolid);
+            solid.setModelMatrix(solid.getModelMatrix().mul(translation));
+        }
+    }
+
+    private void rotateSelected(Mat4 rotation) {
+        applyLocalTransform(rotation);
+    }
+
+    private void applyLocalTransform(Mat4 transform) {
+        if (activeSolid >= 0) {
+            WireframeSolid solid = solids.get(activeSolid);
+            solid.setModelMatrix(transform.mul(solid.getModelMatrix()));
+        }
+    }
+
+    private void scaleSelected(double scale) {
+        applyLocalTransform(new Mat4Scale(scale));
     }
 
     @Override

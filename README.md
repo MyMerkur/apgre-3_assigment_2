@@ -21,3 +21,8 @@ The `transforms` source package comes from the course-provided `graphics_uhk/tra
 - `Shift` / `Ctrl`: move the camera up / down
 - Drag with the mouse: look around
 - `P`: switch between perspective and orthographic projection
+- Select a solid by clicking it
+- Arrow keys: rotate the selected solid around X/Y
+- `Z` / `X`: rotate around Z
+- `T` / `G`, `Y` / `H`, `U` / `J`: move along X, Y, Z
+- `+` / `-`: scale the selected solid
