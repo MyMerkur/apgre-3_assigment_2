@@ -9,8 +9,10 @@ import transforms.Point3D;
 import transforms.Vec3D;
 
 import javax.swing.JPanel;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -22,6 +24,7 @@ public final class ScenePanel extends JPanel {
     private final List<WireframeSolid> solids;
     private Camera camera;
     private boolean perspective = true;
+    private int activeSolid = -1;
     private int lastMouseX;
     private int lastMouseY;
 
@@ -63,6 +66,12 @@ public final class ScenePanel extends JPanel {
                 lastMouseX = event.getX();
                 lastMouseY = event.getY();
             }
+
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                activeSolid = findSolidAt(event.getX(), event.getY());
+                repaint();
+            }
         });
 
         addMouseMotionListener(new MouseMotionAdapter() {
@@ -82,17 +91,18 @@ public final class ScenePanel extends JPanel {
     @Override
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
-        Graphics g = graphics.create();
+        Graphics2D g = (Graphics2D) graphics.create();
         int width = getWidth();
         int height = getHeight();
-        Mat4 projection = perspective
-                ? new Mat4PerspRH(Math.toRadians(55), (double) height / Math.max(width, 1), 0.1, 100)
-                : new Mat4OrthoRH(8.5, 8.5 * height / Math.max(width, 1), 0.1, 100);
+        Mat4 projection = projectionMatrix();
         Mat4 view = camera.getViewMatrix();
 
         drawAxes(g, view, projection, width, height);
-        for (WireframeSolid solid : solids) {
-            g.setColor(solid.getColor());
+        for (int solidIndex = 0; solidIndex < solids.size(); solidIndex++) {
+            WireframeSolid solid = solids.get(solidIndex);
+            boolean selected = solidIndex == activeSolid;
+            g.setColor(selected ? Color.YELLOW : solid.getColor());
+            g.setStroke(selected ? new BasicStroke(2.5f) : new BasicStroke(1.0f));
             Point3D[] vertices = solid.getVertices();
             for (int[] edge : solid.getEdges()) {
                 Point3D first = vertices[edge[0]].mul(solid.getModelMatrix()).mul(view).mul(projection);
@@ -101,6 +111,52 @@ public final class ScenePanel extends JPanel {
             }
         }
         g.dispose();
+    }
+
+    private int findSolidAt(int screenX, int screenY) {
+        int selected = -1;
+        double closestDistance = Double.POSITIVE_INFINITY;
+        Mat4 projection = projectionMatrix();
+        Mat4 view = camera.getViewMatrix();
+
+        for (int solidIndex = 0; solidIndex < solids.size(); solidIndex++) {
+            WireframeSolid solid = solids.get(solidIndex);
+            double minX = Double.POSITIVE_INFINITY;
+            double minY = Double.POSITIVE_INFINITY;
+            double maxX = Double.NEGATIVE_INFINITY;
+            double maxY = Double.NEGATIVE_INFINITY;
+
+            for (Point3D vertex : solid.getVertices()) {
+                Point3D clip = vertex.mul(solid.getModelMatrix()).mul(view).mul(projection);
+                if (!insideClipVolume(clip)) continue;
+                double x = toScreenX(clip, getWidth());
+                double y = toScreenY(clip, getHeight());
+                minX = Math.min(minX, x);
+                minY = Math.min(minY, y);
+                maxX = Math.max(maxX, x);
+                maxY = Math.max(maxY, y);
+            }
+
+            if (!Double.isFinite(minX) || screenX < minX - 12 || screenX > maxX + 12
+                    || screenY < minY - 12 || screenY > maxY + 12) continue;
+
+            double centerX = (minX + maxX) * 0.5;
+            double centerY = (minY + maxY) * 0.5;
+            double distance = Math.hypot(screenX - centerX, screenY - centerY);
+            if (distance < closestDistance) {
+                closestDistance = distance;
+                selected = solidIndex;
+            }
+        }
+        return selected;
+    }
+
+    private Mat4 projectionMatrix() {
+        double width = Math.max(getWidth(), 1);
+        double height = Math.max(getHeight(), 1);
+        return perspective
+                ? new Mat4PerspRH(Math.toRadians(55), height / width, 0.1, 100)
+                : new Mat4OrthoRH(8.5, 8.5 * height / width, 0.1, 100);
     }
 
     private void drawAxes(Graphics g, Mat4 view, Mat4 projection, int width, int height) {
