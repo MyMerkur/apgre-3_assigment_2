@@ -1,7 +1,9 @@
 package apgr3.task2.view;
 
 import apgr3.task2.model.WireframeSolid;
+import apgr3.task2.model.CubicCurve;
 import transforms.Camera;
+import transforms.Cubic;
 import transforms.Mat4;
 import transforms.Mat4OrthoRH;
 import transforms.Mat4PerspRH;
@@ -23,10 +25,12 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
+import java.util.ArrayList;
 import java.util.List;
 
 public final class ScenePanel extends JPanel {
     private final List<WireframeSolid> solids;
+    private final List<CubicCurve> curves;
     private Camera camera;
     private boolean perspective = true;
     private int activeSolid = -1;
@@ -35,6 +39,7 @@ public final class ScenePanel extends JPanel {
 
     public ScenePanel(List<WireframeSolid> solids) {
         this.solids = solids;
+        curves = createCurves();
         double distance = Math.sqrt(77);
         camera = new Camera(new Vec3D(-6, 4, 5), Math.atan2(-4, 6), Math.asin(-5 / distance), 1, true);
         setBackground(new Color(20, 24, 32));
@@ -151,7 +156,38 @@ public final class ScenePanel extends JPanel {
                 drawEdge(g, first, second, width, height);
             }
         }
+        drawCurves(g, view, projection, width, height);
         g.dispose();
+    }
+
+    private List<CubicCurve> createCurves() {
+        List<CubicCurve> result = new ArrayList<>();
+        result.add(new CubicCurve("Ferguson", Cubic.FERGUSON, new Point3D[]{
+                new Point3D(-2.2, 0.9, 0), new Point3D(0, 0.85, 0),
+                new Point3D(1.0, 0, 0), new Point3D(1.0, 0.5, 0)
+        }, Color.WHITE));
+        result.add(new CubicCurve("Bezier", Cubic.BEZIER, new Point3D[]{
+                new Point3D(0, 0.85, 0), new Point3D(0.7, 1.7, 0.4),
+                new Point3D(1.5, -1.0, -0.4), new Point3D(2.2, 1.0, 0)
+        }, Color.MAGENTA));
+        result.add(new CubicCurve("Coons", Cubic.COONS, new Point3D[]{
+                new Point3D(-2.2, -0.7, 0), new Point3D(0, -0.85, 0),
+                new Point3D(2.2, -0.7, 0), new Point3D(1.0, 0.4, 0)
+        }, Color.ORANGE));
+        return result;
+    }
+
+    private void drawCurves(Graphics2D g, Mat4 view, Mat4 projection, int width, int height) {
+        for (CubicCurve curve : curves) {
+            g.setColor(curve.getColor());
+            Point3D previous = curve.pointAt(0).mul(view).mul(projection);
+            for (int i = 1; i <= 40; i++) {
+                double parameter = i / 40.0;
+                Point3D current = curve.pointAt(parameter).mul(view).mul(projection);
+                drawEdge(g, previous, current, width, height);
+                previous = current;
+            }
+        }
     }
 
     private int findSolidAt(int screenX, int screenY) {

@@ -26,3 +26,7 @@ The `transforms` source package comes from the course-provided `graphics_uhk/tra
 - `Z` / `X`: rotate around Z
 - `T` / `G`, `Y` / `H`, `U` / `J`: move along X, Y, Z
 - `+` / `-`: scale the selected solid
+
+The scene also contains Ferguson, Bézier and Coons cubic curves. Each curve is
+defined by four fixed control points and is rendered through the same model,
+view, projection and clipping pipeline as the solids.
