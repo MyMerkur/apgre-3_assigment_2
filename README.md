@@ -4,11 +4,18 @@ A Java application for transforming and rendering a wireframe 3D scene. The proj
 
 ## Build and run
 
-Requires Java 17 and Maven.
+Requires Java 17. Maven is optional.
 
 ```sh
 mvn compile
 mvn exec:java
+```
+
+If Maven is not installed, compile the project directly with Java 17:
+
+```sh
+javac --release 17 -d /tmp/apgr3-task2-classes $(find src/main/java -name '*.java')
+java -cp /tmp/apgr3-task2-classes apgr3.task2.Main
 ```
 
 The `transforms` source package comes from the course-provided `graphics_uhk/transforms` project. See `TRANSFORMS-README.md` for its usage notes.
@@ -30,3 +37,6 @@ The `transforms` source package comes from the course-provided `graphics_uhk/tra
 The scene also contains Ferguson, Bézier and Coons cubic curves. Each curve is
 defined by four fixed control points and is rendered through the same model,
 view, projection and clipping pipeline as the solids.
+
+The supplied assignment document and the completed self-assessment table are
+included in `doc/APGR_Task2_2026.docx`.
