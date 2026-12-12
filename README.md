@@ -1,34 +1,34 @@
 # APGR Task 2
 
-Java Swing ile hazırlanmış basit bir 3D wireframe sahnesi.
+A simple 3D wireframe scene made with Java Swing.
 
-Sahnede üç şekil vardır:
+The scene contains three solids:
 
-- Piramit
-- Silindir
-- Küre
+- Pyramid
+- Cylinder
+- Sphere
 
-Ayrıca Ferguson, Bézier ve Coons eğrileri gösterilir.
+Ferguson, Bézier and Coons curves are also displayed.
 
-## Klasör yapısı
+## Folder structure
 
 ```text
-src/main/java/apgr3/task2/   Uygulama kodları
-src/main/java/transforms/     Ders dönüşüm kütüphanesi
-doc/                          Ödev belgesi
-pom.xml                       Maven ayarları
+src/main/java/apgr3/task2/   Application code
+src/main/java/transforms/     Course transformation library
+doc/                          Assignment document
+pom.xml                       Maven settings
 ```
 
-## Çalıştırma
+## Running the project
 
-Java 17 gerekir. Maven kuruluysa:
+Java 17 is required. If Maven is installed:
 
 ```sh
 mvn compile
 mvn exec:java
 ```
 
-Maven yoksa:
+If Maven is not installed:
 
 ```sh
 mkdir -p target/classes
@@ -50,4 +50,4 @@ java -cp target/classes apgr3.task2.Main
 - `+/-`: solid büyütme/küçültme
 - `L`: local/global dönüşüm
 
-Seçilen solid sarı renkte görünür. Ekranın üst kısmında local veya global dönüşüm modu gösterilir.
+The selected solid is shown in yellow. The current local or global transformation mode is shown at the top of the scene.
