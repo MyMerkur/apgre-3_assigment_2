@@ -1,42 +1,53 @@
 # APGR Task 2
 
-A Java application for transforming and rendering a wireframe 3D scene. The project is being built against the Task 2 requirements, with the supplied `transforms` classes included under `src/main/java/transforms`.
+Java Swing ile hazırlanmış basit bir 3D wireframe sahnesi.
 
-## Build and run
+Sahnede üç şekil vardır:
 
-Requires Java 17. Maven is optional.
+- Piramit
+- Silindir
+- Küre
+
+Ayrıca Ferguson, Bézier ve Coons eğrileri gösterilir.
+
+## Klasör yapısı
+
+```text
+src/main/java/apgr3/task2/   Uygulama kodları
+src/main/java/transforms/     Ders dönüşüm kütüphanesi
+doc/                          Ödev belgesi
+pom.xml                       Maven ayarları
+```
+
+## Çalıştırma
+
+Java 17 gerekir. Maven kuruluysa:
 
 ```sh
 mvn compile
 mvn exec:java
 ```
 
-If Maven is not installed, compile the project directly with Java 17:
+Maven yoksa:
 
 ```sh
-javac --release 17 -d /tmp/apgr3-task2-classes $(find src/main/java -name '*.java')
-java -cp /tmp/apgr3-task2-classes apgr3.task2.Main
+mkdir -p target/classes
+javac --release 17 -d target/classes $(find src/main/java -name '*.java')
+java -cp target/classes apgr3.task2.Main
 ```
 
-The `transforms` source package comes from the course-provided `graphics_uhk/transforms` project. See `TRANSFORMS-README.md` for its usage notes.
+## Tuşlar
 
-## Current controls
+- `W/S`: kamera ileri/geri
+- `A/D`: kamera sol/sağ
+- `Q/E`: kamera döndürme
+- `Shift/Ctrl`: kamera yukarı/aşağı
+- Fare sürükleme: kameraya bakış
+- `P`: perspektif/ortografik görünüm
+- Solid üzerine tıklama: solid seçme
+- Ok tuşları, `Z/X`: solid döndürme
+- `T/G`, `Y/H`, `U/J`: solid taşıma
+- `+/-`: solid büyütme/küçültme
+- `L`: local/global dönüşüm
 
-- `W` / `S`: move the camera forward / backward
-- `A` / `D`: move left / right
-- `Q` / `E`: rotate the camera left / right
-- `Shift` / `Ctrl`: move the camera up / down
-- Drag with the mouse: look around
-- `P`: switch between perspective and orthographic projection
-- `L`: switch between local and global solid transformations
-- Select a solid by clicking it
-- Arrow keys: rotate the selected solid around X/Y
-- `Z` / `X`: rotate around Z
-- `T` / `G`, `Y` / `H`, `U` / `J`: move along X, Y, Z
-- `+` / `-`: scale the selected solid
-
-The scene also contains Ferguson, Bézier and Coons cubic curves. Each curve is
-defined by four fixed control points and is rendered through the same model,
-view, projection and clipping pipeline as the solids.
-
-The supplied assignment document is included in `doc/APGR_Task2_2026.docx`.
+Seçilen solid sarı renkte görünür. Ekranın üst kısmında local veya global dönüşüm modu gösterilir.
