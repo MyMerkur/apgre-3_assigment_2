@@ -159,6 +159,8 @@ public final class ScenePanel extends JPanel {
             }
         }
         drawCurves(g, view, projection, width, height);
+        g.setColor(Color.WHITE);
+        g.drawString("Transform: " + (localTransform ? "Local" : "Global"), 12, 20);
         g.dispose();
     }
 
