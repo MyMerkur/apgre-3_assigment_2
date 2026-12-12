@@ -33,6 +33,7 @@ public final class ScenePanel extends JPanel {
     private final List<CubicCurve> curves;
     private Camera camera;
     private boolean perspective = true;
+    private boolean localTransform = true;
     private int activeSolid = -1;
     private int lastMouseX;
     private int lastMouseY;
@@ -63,6 +64,7 @@ public final class ScenePanel extends JPanel {
                     case KeyEvent.VK_SHIFT -> camera = camera.up(movement);
                     case KeyEvent.VK_CONTROL -> camera = camera.down(movement);
                     case KeyEvent.VK_P -> perspective = !perspective;
+                    case KeyEvent.VK_L -> localTransform = !localTransform;
                     case KeyEvent.VK_LEFT -> rotateSelected(new Mat4RotY(turn));
                     case KeyEvent.VK_RIGHT -> rotateSelected(new Mat4RotY(-turn));
                     case KeyEvent.VK_UP -> rotateSelected(new Mat4RotX(turn));
@@ -113,25 +115,25 @@ public final class ScenePanel extends JPanel {
     }
 
     private void translateSelected(Mat4 translation) {
+        applyTransform(translation);
+    }
+
+    private void applyTransform(Mat4 transform) {
         if (activeSolid >= 0) {
             WireframeSolid solid = solids.get(activeSolid);
-            solid.setModelMatrix(solid.getModelMatrix().mul(translation));
+            Mat4 model = solid.getModelMatrix();
+            solid.setModelMatrix(localTransform
+                    ? transform.mul(model)
+                    : model.mul(transform));
         }
     }
 
     private void rotateSelected(Mat4 rotation) {
-        applyLocalTransform(rotation);
-    }
-
-    private void applyLocalTransform(Mat4 transform) {
-        if (activeSolid >= 0) {
-            WireframeSolid solid = solids.get(activeSolid);
-            solid.setModelMatrix(transform.mul(solid.getModelMatrix()));
-        }
+        applyTransform(rotation);
     }
 
     private void scaleSelected(double scale) {
-        applyLocalTransform(new Mat4Scale(scale));
+        applyTransform(new Mat4Scale(scale));
     }
 
     @Override

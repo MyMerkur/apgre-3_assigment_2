@@ -28,6 +28,7 @@ The `transforms` source package comes from the course-provided `graphics_uhk/tra
 - `Shift` / `Ctrl`: move the camera up / down
 - Drag with the mouse: look around
 - `P`: switch between perspective and orthographic projection
+- `L`: switch between local and global solid transformations
 - Select a solid by clicking it
 - Arrow keys: rotate the selected solid around X/Y
 - `Z` / `X`: rotate around Z
@@ -38,5 +39,4 @@ The scene also contains Ferguson, Bézier and Coons cubic curves. Each curve is
 defined by four fixed control points and is rendered through the same model,
 view, projection and clipping pipeline as the solids.
 
-The supplied assignment document and the completed self-assessment table are
-included in `doc/APGR_Task2_2026.docx`.
+The supplied assignment document is included in `doc/APGR_Task2_2026.docx`.
