@@ -36,18 +36,18 @@ javac --release 17 -d target/classes $(find src/main/java -name '*.java')
 java -cp target/classes apgr3.task2.Main
 ```
 
-## Tuşlar
+## Controls
 
-- `W/S`: kamera ileri/geri
-- `A/D`: kamera sol/sağ
-- `Q/E`: kamera döndürme
-- `Shift/Ctrl`: kamera yukarı/aşağı
-- Fare sürükleme: kameraya bakış
-- `P`: perspektif/ortografik görünüm
-- Solid üzerine tıklama: solid seçme
-- Ok tuşları, `Z/X`: solid döndürme
-- `T/G`, `Y/H`, `U/J`: solid taşıma
-- `+/-`: solid büyütme/küçültme
-- `L`: local/global dönüşüm
+- `W/S`: move the camera forward/backward
+- `A/D`: move the camera left/right
+- `Q/E`: rotate the camera
+- `Shift/Ctrl`: move the camera up/down
+- Mouse drag: look around
+- `P`: switch between perspective and orthographic projection
+- Click a solid: select it
+- Arrow keys, `Z/X`: rotate the selected solid
+- `T/G`, `Y/H`, `U/J`: move the selected solid
+- `+/-`: scale the selected solid
+- `L`: switch between local and global transformations
 
 The selected solid is shown in yellow. The current local or global transformation mode is shown at the top of the scene.
